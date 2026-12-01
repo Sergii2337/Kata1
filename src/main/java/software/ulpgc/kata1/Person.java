@@ -29,7 +29,7 @@ public class Person {
         return id;
     }
 
-    public String createDNI() {
+    public String calculateDNI() {
         int index = Integer.parseInt(id) % DNI_LETTERS.length();
         return id + DNI_LETTERS.charAt(index);
     }
