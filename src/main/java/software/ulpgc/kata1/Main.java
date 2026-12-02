@@ -1,28 +1,27 @@
 package software.ulpgc.kata1;
 
+import java.time.LocalDate;
+
 public class Main {
 
-    static void main(String[] args) {
-        System.out.println("=== Casos válidos ===");
-        showPerson("Pedro", "García", "54782103");
-        showPerson("Ana", "López", "01234567");
-        showPerson("Luis", "Pérez", "00000000");
+    public static void main(String[] args) {
+        LocalDate today = LocalDate.now();
 
-        System.out.println("=== Casos inválidos ===");
-        showPerson("Marta", "Ruiz", "123");
-        showPerson("Juan", "Díaz", "123456789");
-        showPerson("Eva", "Sanz", "12AB5678");
-        showPerson("Raúl", "Gil", "");
-        showPerson("Sara", "Vega", null);
+        show("Pedro García", today.minusYears(30));
+        show("Ana López", today.minusYears(20).plusDays(1));
+        show("Luis Pérez", today.minusYears(20).minusDays(1));
+        show("Marta Ruiz", today);
+        show("Hugo Ramos", today.minusYears(1));
+        show("Eva Sanz", today.plusDays(1));
+        show("Raúl Gil", null);
     }
 
-    private static void showPerson(String firstName, String lastName, String id) {
+    private static void show(String name, LocalDate birthDate) {
         try {
-            Person person = new Person(firstName, lastName, id);
-            System.out.printf("%s %s → DNI %s%n",
-                    person.getFirstName(), person.getLastName(), person.calculateDNI());
+            Person person = new Person(name, birthDate);
+            System.out.println(person.name() + " (" + person.birthDate() + "): " + person.age() + " años");
         } catch (IllegalArgumentException e) {
-            System.out.printf("%s %s → ERROR: %s%n", firstName, lastName, e.getMessage());
+            System.out.println(name + " (" + birthDate + "): error, " + e.getMessage());
         }
     }
 }
