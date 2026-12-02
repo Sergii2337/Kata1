@@ -2,7 +2,7 @@
 
 ## Objetivo
 
-En esta práctica he aprendido el funcionamiento básico de IntelliJ IDEA y el flujo de trabajo con Git y GitHub. Para ello he construido varias veces un microproyecto en Java con una clase de dominio, Person, que calcula la letra del DNI a partir del número de identificación.
+En esta práctica he aprendido el funcionamiento básico de IntelliJ IDEA y el flujo de trabajo con Git y GitHub. Para ello he construido varias veces un microproyecto en Java con una clase de dominio, Person, que calcula un valor derivado a partir de sus datos. En la versión final calcula la edad a partir de la fecha de nacimiento.
 
 La idea no es resolver un problema complejo, sino ganar soltura con el entorno: crear el proyecto, ejecutarlo, depurarlo, refactorizarlo y subirlo a GitHub.
 
@@ -17,18 +17,10 @@ En el pom.xml se ha ajustado la versión del artefacto a 1.0 (groupId software.u
 
 ## Cómo compilar y ejecutar
 
-Desde IntelliJ IDEA:
-
-1. Abrir la carpeta del proyecto.
-2. Abrir src/main/java/software/ulpgc/kata1/Main.java.
-3. Ejecutar con Shift + F10 o con el botón verde que aparece junto al método main.
-
-Desde la terminal (hace falta tener Maven instalado):
-
-```bash
-mvn compile
-java -cp target/classes software.ulpgc.kata1.Main
-```
+1. Abrir la carpeta del proyecto en IntelliJ IDEA.
+2. Esperar a que IntelliJ cargue el proyecto Maven.
+3. Abrir src/main/java/software/ulpgc/kata1/Main.java.
+4. Ejecutar con Shift + F10 o con el botón verde que aparece junto al método main.
 
 ## Estructura
 
@@ -46,51 +38,46 @@ El paquete base es software.ulpgc, con el subpaquete kata1.
 
 ### Clases
 
-Person es la clase de dominio. Guarda el nombre, el apellido y el número de identificación como atributos privados y final, así que el objeto no cambia una vez creado.
+Person es la clase de dominio. Guarda el nombre y la fecha de nacimiento (LocalDate) como atributos privados y final, así que el objeto no cambia una vez creado.
 
-- El constructor comprueba que el identificador tenga exactamente 8 dígitos. Si no, lanza una IllegalArgumentException, de forma que nunca llega a existir una persona con datos incorrectos.
-- calculateDNI() es el valor derivado: calcula la letra con el resto de dividir el número entre 23 y la tabla oficial de letras.
-- El identificador se guarda como String para no perder los ceros a la izquierda (por ejemplo 01234567).
-- La tabla de letras está en una constante (DNI_LETTERS) y el 23 se obtiene de su longitud, para no tener números mágicos en el código.
+- El constructor comprueba que la fecha de nacimiento no sea nula ni posterior a hoy. Si no, lanza una IllegalArgumentException, de forma que nunca llega a existir una persona con datos incorrectos.
+- name() y birthDate() devuelven los datos de la persona.
+- age() es el valor derivado: calcula los años cumplidos hasta hoy. Resta los años y, si el cumpleaños de este año todavía no ha llegado, quita uno.
 
-Main solo orquesta el ejemplo: crea varias personas, con casos válidos e inválidos, y muestra el resultado por consola.
+Main solo orquesta el ejemplo: crea varias personas, con casos válidos e inválidos, y muestra la edad de cada una o el error.
 
-Java también ofrece records para clases inmutables como esta, y enums para conjuntos cerrados de valores. En esta kata se ha mantenido una clase normal para practicar constructor, getters y validación escritos a mano.
+Las fechas de las pruebas se calculan a partir del día de ejecución (LocalDate.now()), para que los resultados esperados sigan siendo correctos cualquier día que se ejecute.
 
 ## Verificación
 
 He comprobado a mano la salida del programa con casos normales y de borde:
 
-| Caso | Identificador | Resultado esperado |
+| Caso | Fecha de nacimiento | Resultado esperado |
 | --- | --- | --- |
-| Normal | 54782103 | 54782103J |
-| Empieza por cero | 01234567 | 01234567L |
-| Todo ceros | 00000000 | 00000000T |
-| Demasiado corto | 123 | Error |
-| Demasiado largo | 123456789 | Error |
-| Contiene letras | 12AB5678 | Error |
-| Vacío | "" | Error |
-| Nulo | null | Error |
+| Cumple hoy | hace 30 años exactos | 30 |
+| Cumple mañana | hace 20 años menos un día | 19 |
+| Cumplió ayer | hace 20 años y un día | 20 |
+| Nace hoy | hoy | 0 |
+| Cumple 1 año hoy | hace 1 año exacto | 1 |
+| Fecha futura | mañana | Error |
+| Sin fecha | null | Error |
 
-Salida obtenida:
+Salida obtenida al ejecutarlo el 02/12/2026:
 
 ```
-=== Casos válidos ===
-Pedro García → DNI 54782103J
-Ana López → DNI 01234567L
-Luis Pérez → DNI 00000000T
-=== Casos inválidos ===
-Marta Ruiz → ERROR: ID must contain exactly 8 digits: 123
-Juan Díaz → ERROR: ID must contain exactly 8 digits: 123456789
-Eva Sanz → ERROR: ID must contain exactly 8 digits: 12AB5678
-Raúl Gil → ERROR: ID must contain exactly 8 digits: 
-Sara Vega → ERROR: ID must contain exactly 8 digits: null
+Pedro García (1996-12-02): 30 años
+Ana López (2006-12-03): 19 años
+Luis Pérez (2006-12-01): 20 años
+Marta Ruiz (2026-12-02): 0 años
+Hugo Ramos (2025-12-02): 1 años
+Eva Sanz (2026-12-03): error, Birth date must not be null or in the future: 2026-12-03
+Raúl Gil (null): error, Birth date must not be null or in the future: null
 ```
 
 Depuración:
 
 - Breakpoint en el constructor de Person, para ver los valores que llegan y en qué casos salta la validación.
-- Breakpoint en calculateDNI(), para ver el valor de index (el resto entre 23) y la letra que sale.
+- Breakpoint en age(), para ver cómo cambia la edad en los casos de cumpleaños pendiente y ya pasado. Con Ana López, por ejemplo, la resta de años da 20 y, como su cumpleaños es mañana, se queda en 19.
 
 ## Atajos de IntelliJ usados
 
@@ -115,29 +102,35 @@ He seguido una versión sencilla de Gitflow, la metodología de trabajo con rama
 - main: versión final que funciona.
 - develop: rama donde se trabaja. Solo se pasa a main cuando todo funciona.
 
-Pasos:
+Pasos de la primera repetición:
 
-1. git init y primer commit en main con la estructura del proyecto (pom.xml, .gitignore y un Main vacío).
+1. git init y primer commit con la estructura del proyecto (pom.xml, .gitignore y un Main vacío).
 2. Creación de la rama develop y trabajo en ella con commits pequeños:
-   - implementación de Person y del cálculo del DNI,
+   - implementación de Person y del cálculo de la letra del DNI,
    - refactorización: renombrado de createDNI a calculateDNI con Shift + F6,
    - documentación en el README.
 3. Integración de develop en main con git merge.
-4. Conexión con el repositorio de GitHub (desde IntelliJ se puede hacer en Git > Manage Remotes) y subida de las dos ramas con git push.
+4. Conexión con el repositorio de GitHub (desde IntelliJ, en Git > Manage Remotes) y subida de las dos ramas con git push.
+
+Al crear el repositorio en GitHub se generó un README desde la web, así que el primer push fue rechazado. Lo resolví con git pull --allow-unrelated-histories, uniendo los dos historiales, y después ya pude subir las ramas.
+
+En la segunda repetición seguí el mismo flujo: trabajo en develop, integración en main y push de las dos ramas. Cada repetición se puede identificar en el historial por los mensajes de los commits.
 
 El .gitignore excluye la carpeta .idea, que es configuración local del IDE, y todo lo que genera la compilación (la carpeta target y los ficheros .class y .jar), para no subir binarios al repositorio.
 
 ## Comprobación desde una copia limpia
 
-Para comprobar que funciona fuera de la carpeta original:
+Para comprobar que funciona fuera de la carpeta original, cloné el repositorio en otra carpeta:
 
 ```bash
 git clone https://github.com/Sergii2337/kata1.git
-cd kata1
-mvn compile
-java -cp target/classes software.ulpgc.kata1.Main
 ```
+
+Después abrí esa carpeta en IntelliJ IDEA y ejecuté Main, obteniendo la misma salida.
 
 ## Repeticiones de la kata
 
-- Repetición 1 (01/12/2026): al usar los atajos de teclado el código queda más limpio y coherente.
+Cada repetición se ha hecho en una sesión distinta y desde cero, sin copiar el código anterior.
+
+- Repetición 1 (01/12/2026): clase Person que calcula la letra del DNI a partir de un número de 8 dígitos. Al usar los atajos de teclado el código queda más limpio y coherente. Al no estar familiarizado con el uso de GitHub para la subida de archivos y sus comandos mediante la terminal he tardado bastante tiempo en subir los archivos.
+- Repetición 2 (02/12/2026): como variación, Person guarda la fecha de nacimiento y calcula la edad. He notado que al tener más interiorizado los comandos de git y los atajos, la creación de la clase y su posterior subida a GitHub fue más sencilla.
