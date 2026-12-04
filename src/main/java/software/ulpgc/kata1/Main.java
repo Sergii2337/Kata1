@@ -7,21 +7,14 @@ public class Main {
     public static void main(String[] args) {
         LocalDate today = LocalDate.now();
 
-        show("Pedro García", today.minusYears(30));
-        show("Ana López", today.minusYears(20).plusDays(1));
-        show("Luis Pérez", today.minusYears(20).minusDays(1));
-        show("Marta Ruiz", today);
-        show("Hugo Ramos", today.minusYears(1));
-        show("Eva Sanz", today.plusDays(1));
-        show("Raúl Gil", null);
+        show(new Person("Pedro García", today.minusYears(30)));
+        show(new Person("Ana López", today.minusYears(20).plusDays(1)));
+        show(new Person("Luis Pérez", today.minusYears(20).minusDays(1)));
+        show(new Person("Marta Ruiz", today));
+        show(new Person("Hugo Ramos", today.minusYears(1)));
     }
 
-    private static void show(String name, LocalDate birthDate) {
-        try {
-            Person person = new Person(name, birthDate);
-            System.out.println(person.name() + " (" + person.birthDate() + "): " + person.age() + " años");
-        } catch (IllegalArgumentException e) {
-            System.out.println(name + " (" + birthDate + "): error, " + e.getMessage());
-        }
+    private static void show(Person person) {
+        System.out.println(person.name() + " (" + person.birthDate() + "): " + person.age() + " años");
     }
 }

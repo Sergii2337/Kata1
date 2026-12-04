@@ -38,13 +38,12 @@ El paquete base es software.ulpgc, con el subpaquete kata1.
 
 ### Clases
 
-Person es la clase de dominio. Guarda el nombre y la fecha de nacimiento (LocalDate) como atributos privados y final, así que el objeto no cambia una vez creado.
+Person es la clase de dominio y está hecha como un record, porque solo guarda datos que no cambian: el nombre y la fecha de nacimiento (LocalDate). Java genera automáticamente los atributos privados y final, el constructor, los métodos de consulta name() y birthDate(), y también equals, hashCode y toString.
 
-- El constructor comprueba que la fecha de nacimiento no sea nula ni posterior a hoy. Si no, lanza una IllegalArgumentException, de forma que nunca llega a existir una persona con datos incorrectos.
-- name() y birthDate() devuelven los datos de la persona.
 - age() es el valor derivado: calcula los años cumplidos hasta hoy. Resta los años y, si el cumpleaños de este año todavía no ha llegado, quita uno.
+- No se añade validación en el constructor. Se evita la programación defensiva: quien crea una Person es responsable de pasarle una fecha de nacimiento válida.
 
-Main solo orquesta el ejemplo: crea varias personas, con casos válidos e inválidos, y muestra la edad de cada una o el error.
+Main solo orquesta el ejemplo: crea varias personas y muestra la edad de cada una.
 
 Las fechas de las pruebas se calculan a partir del día de ejecución (LocalDate.now()), para que los resultados esperados sigan siendo correctos cualquier día que se ejecute.
 
@@ -59,24 +58,20 @@ He comprobado a mano la salida del programa con casos normales y de borde:
 | Cumplió ayer | hace 20 años y un día | 20 |
 | Nace hoy | hoy | 0 |
 | Cumple 1 año hoy | hace 1 año exacto | 1 |
-| Fecha futura | mañana | Error |
-| Sin fecha | null | Error |
 
-Salida obtenida al ejecutarlo el 02/12/2026:
+Salida obtenida al ejecutarlo el 04/12/2026:
 
 ```
-Pedro García (1996-12-02): 30 años
-Ana López (2006-12-03): 19 años
-Luis Pérez (2006-12-01): 20 años
-Marta Ruiz (2026-12-02): 0 años
-Hugo Ramos (2025-12-02): 1 años
-Eva Sanz (2026-12-03): error, Birth date must not be null or in the future: 2026-12-03
-Raúl Gil (null): error, Birth date must not be null or in the future: null
+Pedro García (1996-12-04): 30 años
+Ana López (2006-12-05): 19 años
+Luis Pérez (2006-12-03): 20 años
+Marta Ruiz (2026-12-04): 0 años
+Hugo Ramos (2025-12-04): 1 años
 ```
 
 Depuración:
 
-- Breakpoint en el constructor de Person, para ver los valores que llegan y en qué casos salta la validación.
+- Breakpoint en la creación de cada Person en Main, para ver los valores con los que se construye.
 - Breakpoint en age(), para ver cómo cambia la edad en los casos de cumpleaños pendiente y ya pasado. Con Ana López, por ejemplo, la resta de años da 20 y, como su cumpleaños es mañana, se queda en 19.
 
 ## Atajos de IntelliJ usados
@@ -114,7 +109,7 @@ Pasos de la primera repetición:
 
 Al crear el repositorio en GitHub se generó un README desde la web, así que el primer push fue rechazado. Lo resolví con git pull --allow-unrelated-histories, uniendo los dos historiales, y después ya pude subir las ramas.
 
-En la segunda repetición seguí el mismo flujo: trabajo en develop, integración en main y push de las dos ramas. Cada repetición se puede identificar en el historial por los mensajes de los commits.
+En la segunda y tercera repetición seguí el mismo flujo: trabajo en develop, integración en main y push de las dos ramas. Cada repetición se puede identificar en el historial por los mensajes de los commits.
 
 El .gitignore excluye la carpeta .idea, que es configuración local del IDE, y todo lo que genera la compilación (la carpeta target y los ficheros .class y .jar), para no subir binarios al repositorio.
 
@@ -134,3 +129,4 @@ Cada repetición se ha hecho en una sesión distinta y desde cero, sin copiar el
 
 - Repetición 1 (01/12/2026): clase Person que calcula la letra del DNI a partir de un número de 8 dígitos. Al usar los atajos de teclado el código queda más limpio y coherente. Al no estar familiarizado con el uso de GitHub para la subida de archivos y sus comandos mediante la terminal he tardado bastante tiempo en subir los archivos.
 - Repetición 2 (02/12/2026): como variación, Person guarda la fecha de nacimiento y calcula la edad. He notado que al tener más interiorizado los comandos de git y los atajos, la creación de la clase y su posterior subida a GitHub fue más sencilla.
+- Repetición 3 (04/12/2026): mismo cálculo de la edad, pero con Person como record. El record genera por sí solo el constructor y los métodos de consulta, así que la clase se reduce al cálculo de la edad. Se eliminó la validación del constructor para evitar código defensivo y, con ella, los casos de prueba de fecha futura y fecha nula.
