@@ -130,3 +130,5 @@ Cada repetición se ha hecho en una sesión distinta y desde cero, sin copiar el
 - Repetición 1 (01/12/2026): clase Person que calcula la letra del DNI a partir de un número de 8 dígitos. Al usar los atajos de teclado el código queda más limpio y coherente. Al no estar familiarizado con el uso de GitHub para la subida de archivos y sus comandos mediante la terminal he tardado bastante tiempo en subir los archivos.
 - Repetición 2 (02/12/2026): como variación, Person guarda la fecha de nacimiento y calcula la edad. He notado que al tener más interiorizado los comandos de git y los atajos, la creación de la clase y su posterior subida a GitHub fue más sencilla.
 - Repetición 3 (04/12/2026): mismo cálculo de la edad, pero con Person como record. El record genera por sí solo el constructor y los métodos de consulta, así que la clase se reduce al cálculo de la edad. Se eliminó la validación del constructor para evitar código defensivo y, con ella, los casos de prueba de fecha futura y fecha nula.
+
+Cada repetición tiene su propia rama en el repositorio, con el estado del código al terminarla: repeticion-1, repeticion-2 y repeticion-3.
